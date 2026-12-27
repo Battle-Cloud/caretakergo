@@ -28,6 +28,7 @@ $tabs = ['home', 'bills', 'receipts', 'requests', 'profile'];
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/sweetalert2/11.10.8/sweetalert2.all.min.js"></script>
 <script src="<?= asset('js/caretaker.js') ?>"></script>
+<script src="<?= asset('js/password-toggle.js') ?>"></script>
 <script>
 $(document).on('click','[data-pay-bill]',function(){const d=$(this).data();$('#pay-inv').val(d.payBill);$('#pay-no').text(d.no);$('#pay-amt').val(Math.ceil(d.amt)).attr('max',Math.ceil(d.amt));NY.openModal('#m-pay')});
 if('serviceWorker' in navigator){navigator.serviceWorker.register(<?= json_encode(url('t/sw.js')) ?>).catch(()=>{})}

@@ -5,4 +5,4 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"><script src="https://cdn.tailwindcss.com/3.4.16"></script>
 <script>tailwind.config={theme:{extend:{fontFamily:{sans:['Montserrat','system-ui','sans-serif'],display:['"Exo 2"','Montserrat','sans-serif'],brand:['Orbitron','"Exo 2"','sans-serif']},colors:['canvas','surface','surface2','ink','inksoft','muted','line','accent','accent2','accentink','nav','navink'].reduce(function(o,k){o[k]='rgb(var(--ny-'+k+') / <alpha-value>)';return o},{})}}};</script>
 <link rel="stylesheet" href="<?= asset('css/caretaker.css') ?>"><?= brand_css($acc ?? null) ?></head>
-<body class="min-h-full bg-canvas text-ink font-sans antialiased"><?= $content ?></body></html>
+<body class="min-h-full bg-canvas text-ink font-sans antialiased"><?= $content ?><script src="<?= asset('js/password-toggle.js') ?>"></script></body></html>

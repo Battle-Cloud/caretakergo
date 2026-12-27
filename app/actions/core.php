@@ -3,6 +3,11 @@ return [
     'counts' => [function () { json_out(['notifications' => unread_count()]); }],
     'dismiss-announcement' => [function () { q("INSERT IGNORE INTO az_announcement_dismissals (announcement_id, user_id) VALUES (?, ?)", [(int)input_int('id'), me()['id']]); json_ok([], 'Hidden'); }],
     'notifications-read' => [function () { q("UPDATE acc_notifications SET read_at = NOW() WHERE account_id = ? AND (user_id IS NULL OR user_id = ?) AND read_at IS NULL", [acc_id(), me()['id']]); json_ok([], 'All marked as read'); }],
+    'notifications-clear' => [function () {
+        $sql = "DELETE FROM acc_notifications WHERE account_id = ? AND (user_id IS NULL OR user_id = ?)"; $args = [acc_id(), me()['id']];
+        if ($id = (int)input_int('id')) { $sql .= " AND id = ?"; $args[] = $id; }
+        q($sql, $args); json_ok([], $id ? 'Notification cleared' : 'All notifications cleared');
+    }],
     'profile' => [function () {
         $d = validate($_POST, ['name' => 'required|max:120', 'email' => 'required|email']); $email = strtolower(trim($d['email']));
         if (val("SELECT 1 FROM acc_users WHERE email = ? AND id <> ?", [$email, me()['id']])) throw new ValidationError(['email' => 'Another login already uses this email.']);

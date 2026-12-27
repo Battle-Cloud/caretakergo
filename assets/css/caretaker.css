@@ -337,3 +337,10 @@ tr[data-href] { cursor: pointer; }
 .ny-dot-badge { background: rgb(var(--ny-accent2)); }
 .ct-premium-btn { background: linear-gradient(90deg, rgb(var(--ny-accent2)), #FF9A3D); color: #fff; box-shadow: 0 8px 22px -10px rgb(var(--ny-accent2) / .9); }
 .ct-premium-btn:hover { filter: brightness(1.06); }
+
+/* show / hide password */
+.ny-pw { position: relative; display: block; }
+.ny-pw > input { padding-right: 2.9rem; }
+.ny-pw > input::-ms-reveal { display: none; }
+.ny-pw-btn { position: absolute; top: 0; bottom: 0; right: 0; width: 2.75rem; border-radius: .5rem; color: rgb(var(--ny-muted)); cursor: pointer; }
+.ny-pw-btn:hover, .ny-pw-btn:focus-visible { color: rgb(var(--ny-accent)); }

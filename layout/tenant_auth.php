@@ -15,7 +15,7 @@ function t_auth_page(?array $acc, string $title, string $body, string $sub = '')
     <div class="mt-5"><?= $fl ?><?= $body ?></div>
   </div><p class="text-center text-[11px] text-muted py-6">Powered by <a href="<?= e(url('')) ?>" class="font-bold">Caretaker Go</a></p></div>
 </div>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/sweetalert2/11.10.8/sweetalert2.all.min.js"></script><script src="<?= asset('js/caretaker.js') ?>"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/sweetalert2/11.10.8/sweetalert2.all.min.js"></script><script src="<?= asset('js/caretaker.js') ?>"></script><script src="<?= asset('js/password-toggle.js') ?>"></script>
 </body></html><?php exit;
 }
 /** Account from ?a= or the session. */

@@ -54,5 +54,6 @@ $secs = ['main' => null, 'money' => 'Money', 'platform' => 'Platform'];
 <script src="https://cdnjs.cloudflare.com/ajax/libs/sweetalert2/11.10.8/sweetalert2.all.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <script src="<?= asset('js/caretaker.js') ?>"></script>
+<script src="<?= asset('js/password-toggle.js') ?>"></script>
 <?= $GLOBALS['page_scripts'] ?? '' ?>
 </body></html>
