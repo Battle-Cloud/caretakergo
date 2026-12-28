@@ -21,6 +21,14 @@ return [
         audit('units_generate', "Generated $n houses");
         json_ok(['redirect' => input('next') ?: page('units', ['property' => $pid])], plural($n, 'house') . ' added');
     }, 'manager'],
+    'save-layout' => [function () {
+        require_once NY_ROOT . '/core/layout.php';
+        $pid = (int)input_int('property_id'); if (!val("SELECT 1 FROM ppt_properties WHERE id = ? AND account_id = ?", [$pid, acc_id()])) throw new ValidationError(['property_id' => 'Choose the building.']);
+        $n = layout_save($pid, (array)json_decode((string)input('layout'), true));
+        if ($n && (int)account()['onboarding_step'] < 3) q("UPDATE acc_accounts SET onboarding_step = 3 WHERE id = ?", [acc_id()]);
+        audit('layout_save', "Saved building layout ($n units)");
+        json_ok(['redirect' => input('next') ?: page('units', ['property' => $pid])], 'Building saved');
+    }, 'manager'],
     'save-unit' => [function () {
         $d = validate($_POST, ['unit_no' => 'required|max:20', 'rent' => 'required|numeric']); $id = input_int('id'); $acc = acc_id();
         $pid = (int)input_int('property_id', (int)val("SELECT id FROM ppt_properties WHERE account_id = ? ORDER BY id LIMIT 1", [$acc]));

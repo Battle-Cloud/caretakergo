@@ -1,7 +1,7 @@
 <?php
 /** Rent engine: houses, tenants, tenancies, bills, payments. Every query is scoped to the account in scope. */
 
-const UNIT_TYPES = ['single' => 'Single room', 'bedsitter' => 'Bedsitter', 'one_bed' => '1 bedroom', 'two_bed' => '2 bedroom', 'three_bed' => '3 bedroom', 'shop' => 'Shop', 'other' => 'Other'];
+const UNIT_TYPES = ['single' => 'Single room', 'bedsitter' => 'Bedsitter', 'one_bed' => '1 bedroom', 'two_bed' => '2 bedroom', 'three_bed' => '3 bedroom', 'penthouse' => 'Penthouse', 'shop' => 'Shop', 'office' => 'Office', 'other' => 'Other'];
 
 /** Generate houses for a property: floors × houses per floor, e.g. G1..G4, 11..14 or A1..A4 style. */
 function units_generate(int $propertyId, int $floors, int $perFloor, string $style, float $rent, float $deposit, string $type): int {

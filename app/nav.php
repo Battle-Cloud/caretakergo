@@ -17,7 +17,7 @@ const APP_NAV = [
     'plan'     => ['Plan & billing', 'fa-crown', 'setup', null],
     'help'     => ['Help & support', 'fa-life-ring', 'setup', null],
 ];
-const APP_DETAIL = ['unit' => 'units', 'tenant' => 'tenants', 'bill' => 'bills', 'payment' => 'payments', 'move-in' => 'tenants', 'setup' => 'home', 'notifications' => 'home', 'ticket' => 'help', 'profile' => 'home'];
+const APP_DETAIL = ['unit' => 'units', 'tenant' => 'tenants', 'bill' => 'bills', 'payment' => 'payments', 'move-in' => 'tenants', 'setup' => 'home', 'notifications' => 'home', 'layout' => 'units', 'ticket' => 'help', 'profile' => 'home'];
 function nav_meta(string $r): ?array {
     if (isset(APP_NAV[$r])) return ['label' => APP_NAV[$r][0], 'active' => $r, 'feature' => APP_NAV[$r][3]];
     return isset(APP_DETAIL[$r]) ? ['label' => ucfirst(str_replace('-', ' ', $r)), 'active' => APP_DETAIL[$r], 'feature' => null] : null;

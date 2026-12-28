@@ -7,7 +7,7 @@ if ($step === 4) { if ((int)$acc['onboarding_step'] < 3) q("UPDATE acc_accounts 
 $subtitle = 'Three quick steps. You can change anything later.';
 $stepsUi = [1 => ['Make it yours', 'fa-palette'], 2 => ['Your building', 'fa-building'], 3 => ['The houses', 'fa-door-open']];
 ?>
-<div class="max-w-3xl">
+<div class="<?= $step === 3 ? 'max-w-6xl' : 'max-w-3xl' ?>">
   <ol class="grid grid-cols-3 gap-2 mb-6">
     <?php foreach ($stepsUi as $n => [$l, $ic]): ?><li class="ny-panel px-3 py-2.5 flex items-center gap-2 text-sm <?= $n === $step ? 'border-accent ring-2 ring-accent/20' : '' ?>"><span class="grid h-7 w-7 shrink-0 place-items-center rounded-full text-xs font-extrabold <?= $n < $step ? 'pl-step-done' : ($n === $step ? 'bg-accent text-accentink' : 'bg-surface2 text-muted') ?>"><?= $n < $step ? '<i class="fa-solid fa-check"></i>' : $n ?></span><b class="truncate"><?= $l ?></b></li><?php endforeach; ?>
   </ol>
@@ -38,21 +38,9 @@ $stepsUi = [1 => ['Make it yours', 'fa-palette'], 2 => ['Your building', 'fa-bui
     <div class="flex justify-between"><a href="<?= e(page('setup', ['step' => 1])) ?>" class="ny-btn-ghost"><i class="fa-solid fa-arrow-left"></i>Back</a><button class="ny-btn-accent">Next: the houses<i class="fa-solid fa-arrow-right"></i></button></div>
   </form>
 <?php elseif ($step === 3): ?>
-  <form data-ajax="<?= e(url('app/api.php', ['r' => 'generate-units'])) ?>" class="ny-panel p-6 space-y-5" id="gen">
-    <input type="hidden" name="property_id" value="<?= (int)$prop['id'] ?>"><input type="hidden" name="next" value="<?= e(page('setup', ['step' => 4])) ?>">
-    <div><h2 class="font-display text-xl font-extrabold">The houses in <?= e($prop['name']) ?></h2><p class="text-sm text-muted">Tell us the floors and how many houses per floor — we'll create them all. You can rename or change rent per house afterwards.</p></div>
-    <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
-      <?= ui_field('Floors (incl. ground)', ui_input('floors', 4, 'number', 'min="1" max="40" data-g')) ?>
-      <?= ui_field('Houses per floor', ui_input('per_floor', 6, 'number', 'min="1" max="60" data-g')) ?>
-      <?= ui_field('Usual rent (KSh)', ui_input('rent', 12000, 'number', 'min="0" step="any" data-g')) ?>
-      <?= ui_field('Deposit (KSh)', ui_input('deposit', 12000, 'number', 'min="0" step="any"')) ?>
-      <?= ui_field('House type', ui_select('unit_type', ui_kv_options(UNIT_TYPES, 'one_bed')), 'col-span-2') ?>
-      <?= ui_field('Numbering', ui_select('style', ui_kv_options(['floors' => 'G01, G02 … 101, 102', 'letters' => 'A1, A2 … B1, B2', 'numbers' => '101, 102 … 201, 202'], 'floors'), 'data-g'), 'col-span-2') ?>
-    </div>
-    <div class="rounded-md bg-surface2/60 p-4 text-sm" id="gen-preview"></div>
-    <div class="flex justify-between"><a href="<?= e(page('setup', ['step' => 2])) ?>" class="ny-btn-ghost"><i class="fa-solid fa-arrow-left"></i>Back</a><button class="ny-btn-accent"><i class="fa-solid fa-wand-magic-sparkles"></i>Create the houses</button></div>
-  </form>
-  <?php page_script('<script>$(function(){function pv(){const f=+$("[name=floors]").val()||0,p=+$("[name=per_floor]").val()||0,r=+$("[name=rent]").val()||0,s=$("[name=style]").val();const ex=[];for(let i=0;i<Math.min(f,2);i++)for(let j=1;j<=Math.min(p,3);j++)ex.push(s==="letters"?String.fromCharCode(65+i)+j:(s==="numbers"?((i+1)*100+j):((i?i:"G")+String(j).padStart(2,"0"))));$("#gen-preview").html("<b>"+(f*p)+" houses</b> · e.g. "+ex.join(", ")+"… · full building rent <b>"+NY.money(f*p*r)+"</b> a month")}$("[data-g],[name=style]").on("input change",pv);pv()})</script>'); ?>
+  <h2 class="font-display text-xl font-extrabold mb-1">The floors in <?= e($prop['name']) ?></h2>
+  <p class="text-sm text-muted mb-4">Ground floor first. Each floor can be different.</p>
+  <?php $next = page('setup', ['step' => 4]); include NY_ROOT . '/app/partials/builder.php'; ?>
 <?php else: ?>
   <div class="ny-panel p-8 text-center">
     <span class="mx-auto grid h-16 w-16 place-items-center rounded-full pl-step-done text-2xl"><i class="fa-solid fa-check"></i></span>

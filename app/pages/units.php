@@ -9,7 +9,7 @@ $rows = all("SELECT u.*, t.id tid, t.name tenant, tc.rent cur_rent, (SELECT COAL
 $byFloor = []; foreach ($rows as $r) $byFloor[$r['floor_label'] ?: 'Floor ' . $r['floor_no']][] = $r;
 $cnt = one("SELECT COUNT(*) n, SUM(status='occupied') occ, SUM(status='vacant') vac, SUM(status='maintenance') mnt FROM ppt_units WHERE property_id = ?", [$pid]);
 $title = 'Houses'; $subtitle = e($prop['name']) . ' · ' . (int)$cnt['n'] . ' houses · ' . (int)$cnt['occ'] . ' let · ' . (int)$cnt['vac'] . ' vacant';
-if (can_manage()) $actions = '<button class="ny-btn-ghost" data-modal-open="#m-gen"><i class="fa-solid fa-wand-magic-sparkles"></i>Add many</button><button class="ny-btn-accent" data-crud-new="#m-unit" data-title="New house"><i class="fa-solid fa-plus"></i>Add a house</button>';
+if (can_manage()) $actions = '<a class="ny-btn-ghost" href="' . e(page('layout', ['property' => $pid])) . '"><i class="fa-solid fa-building"></i>Building layout</a><button class="ny-btn-accent" data-crud-new="#m-unit" data-title="New house"><i class="fa-solid fa-plus"></i>Add a house</button>';
 ?>
 <div class="flex flex-wrap items-center gap-2 mb-5">
   <?php if (count($props) > 1): ?><select class="ny-select !w-auto !py-2" onchange="location.href='<?= e(page('units')) ?>&property='+this.value"><?php foreach ($props as $p) echo '<option value="' . $p['id'] . '"' . ($p['id'] == $pid ? ' selected' : '') . '>' . e($p['name']) . '</option>'; ?></select><?php endif; ?>
@@ -26,7 +26,7 @@ if (can_manage()) $actions = '<button class="ny-btn-ghost" data-modal-open="#m-g
         </a>
       <?php endforeach; ?>
     </div></section>
-<?php endforeach; if (!$rows) echo '<div class="ny-panel">' . ui_empty('fa-door-open', $st ? 'No houses match' : 'No houses yet', $st ? '' : 'Add them one by one or generate the whole building.', can_manage() && !$st ? '<button class="ny-btn-accent" data-modal-open="#m-gen"><i class="fa-solid fa-wand-magic-sparkles"></i>Generate houses</button>' : '') . '</div>';
+<?php endforeach; if (!$rows) echo '<div class="ny-panel">' . ui_empty('fa-door-open', $st ? 'No houses match' : 'No houses yet', $st ? '' : 'Add them one by one or generate the whole building.', can_manage() && !$st ? '<a class="ny-btn-accent" href="' . e(page('layout', ['property' => $pid])) . '">Define the floors</a>' : '') . '</div>';
 if (can_manage()) {
     echo ui_modal('m-unit', 'House', '<input type="hidden" name="id"><input type="hidden" name="property_id" value="' . $pid . '"><div class="grid grid-cols-2 gap-4">'
         . ui_field('House number *', ui_input('unit_no', '', 'text', 'required')) . ui_field('Type', ui_select('unit_type', ui_kv_options(UNIT_TYPES, 'one_bed')))
@@ -34,9 +34,4 @@ if (can_manage()) {
         . ui_field('Floor number', ui_input('floor_no', 0, 'number')) . ui_field('Floor name', ui_input('floor_label', '', 'text', 'placeholder="Ground floor"'))
         . ui_field('Water meter no.', ui_input('water_meter_no')) . ui_field('Status', ui_select('status', ui_kv_options(['vacant' => 'Available', 'maintenance' => 'Under repair'])))
         . '</div>', url('app/api.php', ['r' => 'save-unit']), 'Save house', 'max-w-xl', 'fa-door-open');
-    echo ui_modal('m-gen', 'Add many houses', '<input type="hidden" name="property_id" value="' . $pid . '"><p class="text-sm text-muted">Existing house numbers are skipped, so it\'s safe to run again for a new floor.</p><div class="grid grid-cols-2 gap-4">'
-        . ui_field('Floors', ui_input('floors', 1, 'number', 'min="1"')) . ui_field('Houses per floor', ui_input('per_floor', 4, 'number', 'min="1"'))
-        . ui_field('Rent', ui_input('rent', '', 'number', 'required step="any"')) . ui_field('Deposit', ui_input('deposit', '', 'number', 'step="any"'))
-        . ui_field('Type', ui_select('unit_type', ui_kv_options(UNIT_TYPES))) . ui_field('Numbering', ui_select('style', ui_kv_options(['floors' => 'G01 … 101', 'letters' => 'A1 … B1', 'numbers' => '101 … 201'])))
-        . '</div>', url('app/api.php', ['r' => 'generate-units']), 'Create houses', 'max-w-xl', 'fa-wand-magic-sparkles');
 }
