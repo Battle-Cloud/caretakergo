@@ -25,4 +25,4 @@ if (PHP_SAPI !== 'cli' && session_status() !== PHP_SESSION_ACTIVE) {
         'secure' => !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off']);
     session_start();
 }
-foreach (['db', 'helpers', 'files', 'platform', 'auth', 'account', 'plan', 'rent', 'notify', 'mpesa'] as $f) require NY_ROOT . "/core/$f.php";
+foreach (['db', 'helpers', 'files', 'platform', 'auth', 'account', 'plan', 'rent', 'smtp', 'notify', 'mpesa'] as $f) require NY_ROOT . "/core/$f.php";

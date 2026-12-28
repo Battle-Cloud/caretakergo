@@ -20,9 +20,11 @@ function send_email(?int $accountId, ?string $to, string $subject, string $html,
         . '<tr><td style="padding:18px 26px;font-size:20px;font-weight:800">' . e($name) . '</td></tr><tr><td style="padding:0 26px 26px;font-size:15px;line-height:1.6">' . $html . '</td></tr>'
         . '<tr><td style="padding:14px 26px;background:#F4F7FB;color:#647080;font-size:12px">Sent with Caretaker Go</td></tr></table></td></tr></table></body></html>';
     $status = 'simulated';
-    if (config('app.env') === 'production' && function_exists('mail')) {
-        $from = config('mail.from'); $hdr = "MIME-Version: 1.0\r\nContent-type: text/html; charset=UTF-8\r\nFrom: " . ($acc ? '"' . str_replace('"', '', $name) . '" ' : '') . "<$from>\r\n";
-        $status = @mail($to, $subject, $body, $hdr) ? 'sent' : 'failed';
+    $smtp = smtp_config();
+    if (!empty($smtp['pass'])) {
+        $err = smtp_send($smtp, $to, $subject, $body, $name);
+        if ($err) error_log('Email failed: ' . $err);
+        $status = $err ? 'failed' : 'sent';
     }
     insert('ops_messages', ['account_id' => $accountId, 'channel' => 'email', 'to_address' => $to, 'subject' => mb_substr($subject, 0, 160), 'body' => $body, 'kind' => $kind, 'tenant_id' => $tenantId, 'status' => $status]);
 }
