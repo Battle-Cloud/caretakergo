@@ -17,7 +17,7 @@ function send_email(?int $accountId, ?string $to, string $subject, string $html,
     $brand = $acc['color_primary'] ?? '#0D98FF'; $name = $acc['name'] ?? 'Caretaker Go';
     $body = '<!doctype html><html><body style="margin:0;background:#ECF1F7;font-family:Segoe UI,Arial,sans-serif;color:#0A0E14"><table width="100%" cellpadding="0" cellspacing="0" style="padding:24px 0"><tr><td align="center">'
         . '<table width="580" cellpadding="0" cellspacing="0" style="max-width:580px;background:#fff;border-radius:10px;overflow:hidden;border:1px solid #E2E8F0"><tr><td style="height:6px;background:' . $brand . '"></td></tr>'
-        . '<tr><td style="padding:18px 26px;font-size:20px;font-weight:800">' . e($name) . '</td></tr><tr><td style="padding:0 26px 26px;font-size:15px;line-height:1.6">' . $html . '</td></tr>'
+        . '<tr><td style="padding:18px 26px;font-size:20px;font-weight:800"><img src="' . e(abs_url('logo.php', ['a' => (int)$accountId])) . '" alt="" height="40" style="height:40px;width:auto;vertical-align:middle;margin-right:10px">' . e($name) . '</td></tr><tr><td style="padding:0 26px 26px;font-size:15px;line-height:1.6">' . $html . '</td></tr>'
         . '<tr><td style="padding:14px 26px;background:#F4F7FB;color:#647080;font-size:12px">Sent with Caretaker Go</td></tr></table></td></tr></table></body></html>';
     $status = 'simulated';
     $smtp = smtp_config();
