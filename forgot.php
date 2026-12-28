@@ -23,14 +23,16 @@ $sent = null;
 if (is_post()) {
     verify_csrf();
     $email = strtolower((string)input('email'));
-    if (rate_limit('forgot:' . client_ip(), 5, 900) && ($u = one("SELECT * FROM acc_users WHERE email = ? AND is_active = 1", [$email]))) {
+    if (!rate_limit('forgot:' . client_ip(), 5, 900)) flash('error', 'Too many tries. Wait 15 minutes.');
+    elseif (!($u = one("SELECT * FROM acc_users WHERE email = ? AND is_active = 1", [$email]))) flash('error', 'No account uses that email. Check the spelling, or sign up.');
+    else {
         $tok = bin2hex(random_bytes(24));
         update('acc_users', ['reset_token_hash' => hash('sha256', $tok), 'reset_expires_at' => date('Y-m-d H:i:s', time() + 3600)], 'id = :id', ['id' => $u['id']]);
         $link = abs_url('forgot.php?k=' . $tok);
         send_email((int)$u['account_id'], $u['email'], 'Reset your Caretaker Go password', '<p>Hi ' . e(strtok($u['name'], ' ')) . ',</p><p>Tap the link below to choose a new password. It works for one hour.</p><p><a href="' . e($link) . '">' . e($link) . '</a></p><p>If you didn\'t ask for this, ignore this email.</p>', 'reset');
         if (config('app.env') !== 'production') $sent = $link;   // dev/test: show the link since email is simulated
+        flash('success', 'Reset link sent. Check your inbox and spam folder.');
     }
-    flash('success', 'If that email has an account, we\'ve sent a reset link. Check your inbox.');
 }
 ob_start(); ?>
 <p class="text-muted mt-1 mb-6">Enter your email and we'll send you a link to choose a new password.</p>

@@ -96,3 +96,16 @@ function consume_impersonation(string $tok): bool {
     audit('impersonate', 'Azania opened the account as ' . $u['email'], (int)$u['account_id']);
     return true;
 }
+
+/** Tenant records matching an email (or phone) across all landlords. */
+function tenants_by_login(string $login): array {
+    $email = strtolower(trim($login)); $phone = normalize_phone($email);
+    return all("SELECT t.*, a.name landlord FROM ppt_tenants t JOIN acc_accounts a ON a.id = t.account_id
+        WHERE a.status = 'active' AND (LOWER(t.email) = ? OR (? IS NOT NULL AND t.phone = ?)) ORDER BY t.id DESC", [$email, $phone, $phone]);
+}
+function tenant_start_session(array $t): void {
+    session_regenerate_id(true);
+    unset($_SESSION['tenant_account_code'], $_SESSION['tenant_pick']);
+    $_SESSION['tenant_id'] = (int)$t['id']; $_SESSION['tenant_account_id'] = (int)$t['account_id'];
+    q("UPDATE ppt_tenants SET portal_last_login = NOW() WHERE id = ?", [$t['id']]);
+}

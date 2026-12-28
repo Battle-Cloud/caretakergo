@@ -1,27 +1,28 @@
 <?php
-/** Invite link from the landlord: the token proves the phone, so no OTP needed. */
+/** Choose a password, from a landlord invite or an emailed reset link. The token identifies the tenant. */
 define('NY_APP', 'tenant');
 require dirname(__DIR__) . '/core/bootstrap.php';
 require NY_ROOT . '/layout/tenant_auth.php';
-$acc = t_account_from_request(); if (!$acc) t_find_form();
 $k = (string)($_GET['k'] ?? $_POST['k'] ?? '');
-$t = $k ? one("SELECT * FROM ppt_tenants WHERE account_id = ? AND portal_invite_hash = ? AND portal_invite_expires > NOW() AND portal_status IN ('invited','none')", [$acc['id'], hash('sha256', $k)]) : null;
-if (!$t) { flash('error', 'That invite link has expired or was already used. Create your account with your phone number instead.'); redirect(url('t/signup.php', ['a' => $acc['code']])); }
-$user = strtolower(preg_replace('/[^a-z0-9]/i', '', strtok($t['name'], ' ')) . random_int(10, 99));
+$t = $k ? one("SELECT t.* FROM ppt_tenants t JOIN acc_accounts a ON a.id = t.account_id WHERE a.status = 'active' AND t.portal_invite_hash = ? AND t.portal_invite_expires > NOW() AND t.portal_status <> 'disabled'", [hash('sha256', $k)]) : null;
+if (!$t) { flash('error', 'That link has expired or was already used. Ask for a new one below.'); redirect(url('t/forgot.php')); }
+$acc = account((int)$t['account_id']);
 if (is_post()) {
-    verify_csrf(); $user = strtolower(trim((string)input('username'))); $pw = (string)($_POST['password'] ?? '');
-    if (!preg_match('/^[a-z0-9._]{3,30}$/', $user)) flash('error', 'Username: 3–30 letters, numbers, dots or underscores.');
-    elseif (val("SELECT 1 FROM ppt_tenants WHERE account_id = ? AND portal_username = ? AND id <> ?", [$acc['id'], $user, $t['id']])) flash('error', 'That username is taken.');
-    elseif (strlen($pw) < 6) flash('error', 'Use at least 6 characters.');
+    verify_csrf(); $pw = (string)($_POST['password'] ?? '');
+    $email = $t['email'] ?: strtolower(trim((string)input('email')));
+    if (!filter_var($email, FILTER_VALIDATE_EMAIL)) flash('error', 'Enter a valid email. You will sign in with it.');
+    elseif (strlen($pw) < 8) flash('error', 'Use at least 8 characters.');
     elseif ($pw !== ($_POST['password2'] ?? '')) flash('error', 'The two passwords don\'t match.');
     else {
-        update('ppt_tenants', ['portal_username' => $user, 'portal_password_hash' => password_hash($pw, PASSWORD_DEFAULT), 'portal_status' => 'active', 'portal_invite_hash' => null, 'portal_invite_expires' => null], 'id = :id', ['id' => $t['id']]);
-        notify_account((int)$acc['id'], $t['name'] . ' joined the tenant portal', 'From your invite link.', 'fa-user-check', page('tenant', ['id' => $t['id']]));
-        tenant_login((int)$acc['id'], $user, $pw); redirect(url('t/', ['welcome' => 1]));
+        $first = $t['portal_status'] !== 'active';
+        update('ppt_tenants', ['email' => $email, 'portal_password_hash' => password_hash($pw, PASSWORD_DEFAULT), 'portal_status' => 'active', 'portal_invite_hash' => null, 'portal_invite_expires' => null], 'id = :id', ['id' => $t['id']]);
+        if ($first) notify_account((int)$acc['id'], $t['name'] . ' joined the tenant portal', 'They can now see their bills and receipts.', 'fa-user-check', page('tenant', ['id' => $t['id']]));
+        tenant_start_session($t); redirect(url('t/', $first ? ['welcome' => 1] : []));
     }
 }
-t_auth_page($acc, 'Karibu, ' . strtok($t['name'], ' '), '<form method="post" class="space-y-4">' . csrf_field() . '<input type="hidden" name="a" value="' . e($acc['code']) . '"><input type="hidden" name="k" value="' . e($k) . '">
-  <label class="block"><span class="ny-label">Choose a username</span><input name="username" class="ny-input" value="' . e($user) . '" required autocapitalize="none"></label>
-  <label class="block"><span class="ny-label">Password</span><input name="password" type="password" class="ny-input" required minlength="6" autocomplete="new-password"></label>
+$mail = $t['email'] ? '<p class="text-sm">You will sign in with <b>' . e($t['email']) . '</b></p>'
+    : '<label class="block"><span class="ny-label">Your email</span><input name="email" type="email" class="ny-input" required autocomplete="email"></label>';
+t_auth_page($acc, 'Karibu, ' . strtok($t['name'], ' '), '<form method="post" class="space-y-4">' . csrf_field() . '<input type="hidden" name="k" value="' . e($k) . '">' . $mail . '
+  <label class="block"><span class="ny-label">Password</span><input name="password" type="password" class="ny-input" required minlength="8" autocomplete="new-password"></label>
   <label class="block"><span class="ny-label">Type it again</span><input name="password2" type="password" class="ny-input" required></label>
-  <button class="ny-btn w-full bg-accent text-accentink !py-3">Create my account</button></form>', e($acc['name']) . ' invited you to your tenant portal.');
+  <button class="ny-btn w-full bg-accent text-accentink !py-3">Save and sign in</button></form>', 'Choose a password for your tenant portal.');

@@ -9,7 +9,7 @@ ob_start(); ?>
 <header class="sticky top-0 z-30 bg-black/90 backdrop-blur text-white"><div class="max-w-6xl mx-auto px-4 h-16 flex items-center gap-3">
   <a href="<?= e(url('')) ?>" class="flex items-center gap-2.5" aria-label="Caretaker Go home"><img src="<?= asset('img/logo-mark.png') ?>" class="h-9 w-9" alt=""><span class="ct-wordmark text-[1.05rem]">Caretaker<b>go</b></span></a>
   <nav class="hidden md:flex items-center gap-6 ml-8 text-sm font-semibold text-white/70"><a href="#how" class="hover:text-accent">How it works</a><a href="#pricing" class="hover:text-accent">Pricing</a><a href="#tenants" class="hover:text-accent">Tenant portal</a><a href="#faq" class="hover:text-accent">Questions</a></nav>
-  <div class="ml-auto flex items-center gap-2"><a href="<?= e(url('login.php')) ?>" class="px-3 py-2 text-sm font-bold text-white/85 hover:text-white">Sign in</a><a href="<?= e(url('signup.php')) ?>" class="ny-btn-accent !py-2 text-sm">Start free</a></div>
+  <div class="ml-auto flex items-center gap-2"><a href="<?= e(url('t/login.php')) ?>" class="px-2 py-2 text-sm font-bold text-accent whitespace-nowrap">Tenant<span class="hidden sm:inline"> login</span></a><a href="<?= e(url('login.php')) ?>" class="px-3 py-2 text-sm font-bold text-white/85 hover:text-white">Sign in</a><a href="<?= e(url('signup.php')) ?>" class="ny-btn-accent !py-2 text-sm">Start free</a></div>
 </div><div class="ny-shuka-band"></div></header>
 
 <section class="ny-hero">
