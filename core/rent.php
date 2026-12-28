@@ -125,7 +125,7 @@ function bill_notify(array $inv): void {
     $link = abs_url('i.php', ['t' => $inv['share_token']]);
     send_sms((int)$acc['id'], $t['phone'], $acc['name'] . ': bill ' . $inv['number'] . ' ' . money($inv['balance']) . ' due ' . fdate($inv['due_date']) . '. ' . ($acc['mpesa_number'] ? ($acc['mpesa_type'] === 'till' ? 'Till ' : 'Paybill ') . $acc['mpesa_number'] . ($acc['mpesa_type'] === 'paybill' ? ' acc ' . unit_no_of($inv) : '') . '. ' : '') . $link, 'bill', (int)$t['id']);
     if ($t['email']) send_email((int)$acc['id'], $t['email'], 'Your bill ' . $inv['number'] . ' from ' . $acc['name'], '<p>Hi ' . e($t['name']) . ',</p><p>Your bill <b>' . e($inv['number']) . '</b> for <b>' . money($inv['balance']) . '</b> is due on ' . fdate($inv['due_date']) . '.</p><p><a href="' . e($link) . '">View your bill</a></p>', 'bill', (int)$t['id']);
-    q("UPDATE bil_invoices SET sent_at = NOW() WHERE id = ?", [$inv['id']]);
+    if ($t['email'] || sms_live()) q("UPDATE bil_invoices SET sent_at = NOW() WHERE id = ?", [$inv['id']]);
 }
 function unit_no_of(array $inv): string { return (string)val("SELECT unit_no FROM ppt_units WHERE id = ?", [$inv['unit_id']]); }
 function invoice_void(int $id, string $reason): void {

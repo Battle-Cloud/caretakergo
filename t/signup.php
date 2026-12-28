@@ -14,7 +14,7 @@ $reset = !empty($_GET['reset']) || !empty($_POST['reset']);
 $step = $_SESSION['t_signup']['step'] ?? 1;
 if (($_SESSION['t_signup']['acc'] ?? 0) !== (int)$acc['id'] || isset($_GET['restart'])) { $step = 1; unset($_SESSION['t_signup']); }
 $testCode = null;
-$smsLive = config('sms.provider') === 'africastalking' && config('sms.api_key');
+$smsLive = sms_live();
 
 if (is_post()) {
     verify_csrf();
@@ -27,12 +27,13 @@ if (is_post()) {
             if (!$t) flash('error', 'That number isn\'t on ' . $acc['name'] . '\'s tenant list. Ask your landlord or caretaker to add it, then try again.');
             elseif ($t['portal_status'] === 'disabled') flash('error', 'Your portal access has been paused by the landlord.');
             elseif ($t['portal_status'] === 'active' && !$reset) { flash('error', 'You already have an account. Sign in, or use "Forgot?" to reset your password.'); redirect(url('t/login.php', ['a' => $acc['code']])); }
+            elseif (!$smsLive && !$t['email'] && config('app.env') === 'production') flash('error', 'We have no email for you. Ask your landlord or caretaker to add it, or to send you an invite link on WhatsApp.');
             else {
                 $code = (string)random_int(100000, 999999);
                 update('ppt_tenants', ['portal_otp_hash' => hash('sha256', $t['id'] . ':' . $code), 'portal_otp_expires' => date('Y-m-d H:i:s', time() + 600)], 'id = :id', ['id' => $t['id']]);
                 send_sms((int)$acc['id'], $phone, $code . ' is your ' . $acc['name'] . ' tenant portal code. It expires in 10 minutes.', 'portal_otp', (int)$t['id']);
                 $_SESSION['t_signup'] = ['acc' => (int)$acc['id'], 'tenant' => (int)$t['id'], 'step' => 2, 'tries' => 0, 'reset' => $reset || $t['portal_status'] === 'active'];
-                if (!$smsLive) $_SESSION['t_signup']['test_code'] = $code;
+                if (!$smsLive && config('app.env') === 'local') $_SESSION['t_signup']['test_code'] = $code;
                 $step = 2;
             }
         }
@@ -42,7 +43,7 @@ if (is_post()) {
         $user = strtolower(trim((string)input('username'))); $pw = (string)($_POST['password'] ?? '');
         if (++$s['tries'] > 6) { unset($_SESSION['t_signup']); flash('error', 'Too many wrong tries. Start again.'); redirect(url('t/signup.php', ['a' => $acc['code']])); }
         if (!$t || !$t['portal_otp_hash'] || strtotime((string)$t['portal_otp_expires']) < time()) { unset($_SESSION['t_signup']); flash('error', 'That code expired. Request a new one.'); redirect(url('t/signup.php', ['a' => $acc['code']])); }
-        if (!hash_equals($t['portal_otp_hash'], hash('sha256', $t['id'] . ':' . preg_replace('/\D/', '', (string)input('code'))))) flash('error', 'That code isn\'t right. Check the SMS and try again.');
+        if (!hash_equals($t['portal_otp_hash'], hash('sha256', $t['id'] . ':' . preg_replace('/\D/', '', (string)input('code'))))) flash('error', 'That code isn\'t right. Check the message and try again.');
         elseif (!preg_match('/^[a-z0-9._]{3,30}$/', $user)) flash('error', 'Username: 3–30 letters, numbers, dots or underscores.');
         elseif (val("SELECT 1 FROM ppt_tenants WHERE account_id = ? AND portal_username = ? AND id <> ?", [$acc['id'], $user, $t['id']])) flash('error', 'That username is taken. Try another.');
         elseif (strlen($pw) < 6) flash('error', 'Use a password of at least 6 characters.');
@@ -58,8 +59,8 @@ if (is_post()) {
 }
 $s = $_SESSION['t_signup'] ?? [];
 if ($step === 2 && !empty($s['tenant'])) {
-    $t = one("SELECT name, phone, portal_username FROM ppt_tenants WHERE id = ?", [$s['tenant']]);
-    $masked = substr($t['phone'], 0, 5) . '•••' . substr($t['phone'], -3);
+    $t = one("SELECT name, phone, email, portal_username FROM ppt_tenants WHERE id = ?", [$s['tenant']]);
+    $masked = !$smsLive && $t['email'] ? substr($t['email'], 0, 2) . '•••' . strrchr($t['email'], '@') : substr($t['phone'], 0, 5) . '•••' . substr($t['phone'], -3);
     $test = !empty($s['test_code']) ? '<div class="rounded-md border border-amber-300 bg-amber-50 text-amber-900 p-3 text-sm mb-4"><i class="fa-solid fa-flask mr-1"></i><b>Test mode:</b> SMS isn\'t connected yet, so here is the code: <b class="tracking-widest text-base">' . e($s['test_code']) . '</b></div>' : '';
     t_auth_page($acc, !empty($s['reset']) ? 'Reset your password' : 'Almost there, ' . strtok($t['name'], ' '), $test . '<form method="post" class="space-y-4">' . csrf_field() . '<input type="hidden" name="a" value="' . e($acc['code']) . '"><input type="hidden" name="stage" value="finish">
       <label class="block"><span class="ny-label">6-digit code sent to ' . e($masked) . '</span><input name="code" inputmode="numeric" maxlength="6" class="ny-input text-center text-2xl tracking-[.5em] font-bold" required autofocus autocomplete="one-time-code"></label>
@@ -71,6 +72,6 @@ if ($step === 2 && !empty($s['tenant'])) {
 }
 t_auth_page($acc, $reset ? 'Reset your password' : 'Create your tenant account', '<form method="post" class="space-y-4">' . csrf_field() . '<input type="hidden" name="a" value="' . e($acc['code']) . '"><input type="hidden" name="stage" value="phone">' . ($reset ? '<input type="hidden" name="reset" value="1">' : '') . '
   <label class="block"><span class="ny-label">Your phone number</span><input name="phone" type="tel" class="ny-input text-lg" required autofocus placeholder="0712 345 678"></label>
-  <p class="text-xs text-muted">Use the number ' . e($acc['name']) . ' has for you. We\'ll send a one-time code to it.</p>
+  <p class="text-xs text-muted">Use the number ' . e($acc['name']) . ' has for you. We\'ll send a one-time code to the ' . ($smsLive ? 'number' : 'email we have for you') . '.</p>
   <button class="ny-btn w-full bg-accent text-accentink !py-3">Send my code</button>
   <p class="text-center text-sm text-muted">Already have an account? <a class="font-bold text-ink underline" href="' . e(url('t/login.php', ['a' => $acc['code']])) . '">Sign in</a></p></form>', $reset ? 'We\'ll text a code to your phone.' : 'See your bills and receipts any time.');

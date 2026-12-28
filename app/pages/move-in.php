@@ -30,7 +30,7 @@ $free = all("SELECT t.id, t.name, t.phone FROM ppt_tenants t WHERE t.account_id 
     <dl class="text-sm space-y-1.5"><div class="flex justify-between"><dt class="text-muted">Rent</dt><dd id="s-rent" class="font-bold">—</dd></div><div class="flex justify-between"><dt class="text-muted">Other charges</dt><dd id="s-ch" class="font-bold">—</dd></div><div class="flex justify-between border-t border-line pt-1.5"><dt class="font-bold">Every month</dt><dd id="s-tot" class="font-extrabold">—</dd></div></dl>
     <label class="ny-switch"><input type="checkbox" name="bill_deposit" value="1" checked>Bill the deposit now</label>
     <label class="ny-switch"><input type="checkbox" name="bill_first_month" value="1" checked>Bill the first month now (days left only)</label>
-    <?= feature('reminders') ? '<p class="text-xs text-muted"><i class="fa-solid fa-comment-sms text-accent"></i> Bills are sent to the tenant by SMS.</p>' : '<p class="text-xs text-muted"><i class="fa-solid fa-crown pl-crown"></i> On Premium, bills are sent to the tenant by SMS automatically.</p>' ?>
+    <?= feature('reminders') ? '<p class="text-xs text-muted"><i class="fa-solid fa-envelope text-accent"></i> Bills are emailed. Add the tenant\'s email, or share by WhatsApp.</p>' : '<p class="text-xs text-muted"><i class="fa-solid fa-crown pl-crown"></i> On Premium, bills are sent to the tenant by SMS automatically.</p>' ?>
     <button class="ny-btn-accent w-full"><i class="fa-solid fa-key"></i>Move them in</button>
   </aside>
 </form>

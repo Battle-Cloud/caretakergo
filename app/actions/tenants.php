@@ -36,9 +36,9 @@ return [
         update('ppt_tenants', ['portal_invite_hash' => hash('sha256', $tok), 'portal_invite_expires' => date('Y-m-d H:i:s', strtotime('+14 days')), 'portal_status' => 'invited'], 'id = :id', ['id' => $t['id']]);
         $link = abs_url('t/join.php', ['a' => account()['code'], 'k' => $tok]);
         $sent = false;
-        if (feature('reminders')) { send_sms(acc_id(), $t['phone'], account()['name'] . ': create your tenant account to see bills and pay rent: ' . $link, 'portal_invite', (int)$t['id']); $sent = true; }
+        if (feature('reminders') && has_channel((int)$t['id'])) { send_sms(acc_id(), $t['phone'], account()['name'] . ': create your tenant account to see bills and pay rent: ' . $link, 'portal_invite', (int)$t['id']); $sent = true; }
         $wa = 'https://wa.me/' . ltrim($t['phone'], '+') . '?text=' . rawurlencode('Hello ' . $t['name'] . ', create your ' . account()['name'] . ' tenant account here: ' . $link);
-        json_ok(['link' => $link, 'whatsapp' => $wa, 'sent' => $sent], $sent ? 'Invite sent by SMS' : 'Invite link ready');
+        json_ok(['link' => $link, 'whatsapp' => $wa, 'sent' => $sent], $sent ? 'Invite emailed. You can also send it on WhatsApp' : 'Invite link ready: send it on WhatsApp');
     }],
     'portal-status' => [function () {
         $s = input('status') === 'disabled' ? 'disabled' : 'active';

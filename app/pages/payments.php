@@ -28,7 +28,7 @@ $selTenant = (int)($_GET['tenant'] ?? 0); $selBill = (int)($_GET['bill'] ?? 0);
 <?= ui_modal('m-pay', 'Record a payment', '<div class="grid grid-cols-1 sm:grid-cols-2 gap-4">' . ui_field('Tenant *', ui_select('tenant_id', tenant_options($selTenant), 'id="pay-tenant" required'), 'sm:col-span-2')
     . ui_field('Amount (KSh) *', ui_input('amount', '', 'number', 'step="any" required id="pay-amt"')) . ui_field('How', ui_select('method', ui_kv_options(['mpesa' => 'M-Pesa', 'cash' => 'Cash', 'bank' => 'Bank', 'card' => 'Card', 'other' => 'Other'])))
     . ui_field('M-Pesa code / reference', ui_input('reference', '', 'text', 'placeholder="e.g. SJK7H2LQ9P" style="text-transform:uppercase"')) . ui_field('Date paid', ui_input('paid_on', date('Y-m-d'), 'date')) . '</div>'
-    . '<div id="pay-bills" class="text-sm"></div>' . ui_field('Note', ui_input('notes')) . (feature('reminders') ? '<label class="ny-switch"><input type="checkbox" name="send_receipt" value="1" checked>Send an SMS receipt</label>' : ''),
+    . '<div id="pay-bills" class="text-sm"></div>' . ui_field('Note', ui_input('notes')) . (feature('reminders') ? '<label class="ny-switch"><input type="checkbox" name="send_receipt" value="1" checked>Email a receipt</label>' : ''),
     url('app/api.php', ['r' => 'payment-record']), 'Save payment', 'max-w-xl', 'fa-money-bill-wave') ?>
 <?= ui_modal('m-assign', 'Whose payment is this?', '<input type="hidden" name="id" id="as-id">' . ui_field('Tenant', ui_select('tenant_id', tenant_options())) . '<p class="text-xs text-muted">It is applied to their oldest bills first; anything extra stays as credit.</p>', url('app/api.php', ['r' => 'payment-assign']), 'Match payment', 'max-w-md', 'fa-link') ?>
 <?php page_script('<script>

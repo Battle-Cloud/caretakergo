@@ -1,9 +1,22 @@
 <?php
 /** Outgoing SMS / email (simulated & logged until a gateway is configured) and in-app notifications. */
+function sms_live(): bool { return config('sms.provider') === 'africastalking' && config('sms.api_key'); }
+function has_channel(int $tenantId): bool { return sms_live() || (bool)val("SELECT email FROM ppt_tenants WHERE id = ?", [$tenantId]); }
+function require_email(int $tenantId): void { if (!has_channel($tenantId)) throw new RuntimeException('This tenant has no email address. Use the WhatsApp button, or add their email.'); }
+/** Until SMS is switched on, a tenant's text message goes to their email instead. */
+function email_instead(?int $accountId, ?int $tenantId, string $body, string $kind): void {
+    if (!$tenantId || $kind === 'bill') return; // bills already have their own email
+    $to = val("SELECT email FROM ppt_tenants WHERE id = ? AND account_id = ?", [$tenantId, $accountId]);
+    if (!$to) return;
+    $subjects = ['reminder' => 'Rent balance reminder', 'receipt' => 'Payment received', 'notice' => 'New notice', 'repair' => 'Update on your repair', 'portal_invite' => 'Create your tenant account', 'portal_otp' => 'Your sign-in code'];
+    $html = preg_replace('~https?://[^\s<]+~', '<a href="$0">$0</a>', e($body));
+    send_email($accountId, $to, $subjects[$kind] ?? 'A message for you', '<p>' . nl2br($html) . '</p>', $kind, $tenantId);
+}
 function send_sms(?int $accountId, ?string $to, string $body, string $kind = 'general', ?int $tenantId = null): void {
     $to = normalize_phone($to); if (!$to) return;
+    if (!sms_live()) { email_instead($accountId, $tenantId, $body, $kind); return; }
     $status = 'simulated';
-    if (config('sms.provider') === 'africastalking' && config('sms.api_key')) {
+    if (sms_live()) {
         $ch = curl_init('https://api.africastalking.com/version1/messaging');
         curl_setopt_array($ch, [CURLOPT_POST => true, CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 15, CURLOPT_HTTPHEADER => ['apiKey: ' . config('sms.api_key'), 'Accept: application/json'],
             CURLOPT_POSTFIELDS => http_build_query(['username' => config('sms.username'), 'to' => $to, 'message' => $body, 'from' => config('sms.sender_id') ?: null])]);
@@ -22,6 +35,9 @@ function send_email(?int $accountId, ?string $to, string $subject, string $html,
     $status = 'simulated';
     $smtp = smtp_config();
     if (!empty($smtp['pass'])) {
+        static $last = 0.0; // stay under the mail provider's rate limit in bulk runs
+        if (($wait = 0.6 - (microtime(true) - $last)) > 0) usleep((int)($wait * 1e6));
+        $last = microtime(true);
         $err = smtp_send($smtp, $to, $subject, $body, $name);
         if ($err) error_log('Email failed: ' . $err);
         $status = $err ? 'failed' : 'sent';

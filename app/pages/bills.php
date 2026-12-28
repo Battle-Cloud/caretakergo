@@ -17,7 +17,7 @@ $actions = '<button class="ny-btn-ghost" data-modal-open="#m-oneoff"><i class="f
   <span class="mx-1"></span>
   <?php foreach (['' => 'All', 'unpaid' => 'Unpaid', 'partial' => 'Part paid', 'paid' => 'Paid', 'void' => 'Cancelled'] as $k => $l): ?><a href="<?= e(page('bills', ['period' => $period, 'status' => $k])) ?>" class="ny-chip <?= $st === $k ? '!bg-accent !text-accentink !border-accent' : '' ?>"><?= $l ?></a><?php endforeach; ?>
   <span class="ml-auto"></span>
-  <?php if ($unsent): ?><?= premium_button('reminders', 'Send ' . plural($unsent, 'bill') . ' by SMS', 'fa-comment-sms', 'data-action="' . e(url('app/api.php', ['r' => 'bills-send-all'])) . '" data-payload=\'{"period":"' . $period . '"}\' data-confirm="Send ' . $unsent . ' bills by SMS?"') ?><?php endif; ?>
+  <?php if ($unsent): ?><?= premium_button('reminders', 'Send ' . plural($unsent, 'bill') . ' by email', 'fa-envelope', 'data-action="' . e(url('app/api.php', ['r' => 'bills-send-all'])) . '" data-payload=\'{"period":"' . $period . '"}\' data-confirm="Send ' . $unsent . ' bills by SMS?"') ?><?php endif; ?>
   <?= feature('exports') ? '<a class="ny-btn-ghost" href="' . e(url('app/export.php', ['what' => 'bills', 'period' => $period])) . '"><i class="fa-solid fa-file-csv"></i>Export</a>' : premium_button('exports', 'Export', 'fa-file-csv', '') ?>
 </div>
 <div class="grid grid-cols-3 gap-3 mb-5"><?= ui_stat('fa-file-invoice', 'Billed', money($tot['total'], true, true)) . ui_stat('fa-circle-check', 'Paid', money($tot['paid'], true, true), 'green') . ui_stat('fa-hourglass-half', 'Still to pay', money($tot['balance'], true, true), $tot['balance'] > 0 ? 'red' : 'slate') ?></div>

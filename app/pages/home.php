@@ -50,7 +50,7 @@ $actions = $billedThisMonth ? '<a href="' . e(page('payments', ['new' => 1])) . 
     <table class="ny-table"><thead><tr><th>Tenant</th><th>House</th><th>Since</th><th class="num">Owed</th><th></th></tr></thead><tbody>
     <?php foreach (array_slice($owe, 0, 6) as $o): ?>
       <tr data-href="<?= e(page('tenant', ['id' => $o['id']])) ?>"><td><b class="text-sm"><?= e($o['name']) ?></b></td><td><?= e($o['unit_no'] ?? '—') ?></td><td class="text-xs"><?= fdate($o['oldest']) ?></td><td class="num font-extrabold text-accent"><?= money($o['owed'], false) ?></td>
-        <td class="text-right"><?= premium_button('reminders', 'Remind', 'fa-comment-sms', 'data-action="' . e(url('app/api.php', ['r' => 'remind'])) . '" data-payload=\'{"id":' . (int)$o['id'] . '}\' data-no-reload', 'ny-btn-ghost !py-1.5 !px-2.5 text-xs') ?></td></tr>
+        <td class="text-right"><?= premium_button('reminders', 'Remind', 'fa-envelope', 'data-action="' . e(url('app/api.php', ['r' => 'remind'])) . '" data-payload=\'{"id":' . (int)$o['id'] . '}\' data-no-reload', 'ny-btn-ghost !py-1.5 !px-2.5 text-xs') ?></td></tr>
     <?php endforeach; if (!$owe) echo '<tr><td colspan="5">' . ui_empty('fa-face-smile', 'Nobody is behind', 'Everyone has paid what is due.') . '</td></tr>'; ?>
     </tbody></table>
   </div>

@@ -9,7 +9,7 @@ $title = 'Bill ' . $i['number']; $subtitle = e($i['name']) . ($i['unit_no'] ? ' 
 $crumbs = [['Bills', page('bills', ['period' => $i['period'] ?: substr($i['issue_date'], 0, 7)])]];
 $open = in_array($i['status'], ['unpaid', 'partial'], true);
 $actions = '<a class="ny-btn-ghost" target="_blank" href="' . e($share) . '"><i class="fa-solid fa-print"></i>Print</a><a class="ny-btn-ghost" target="_blank" href="' . e($wa) . '"><i class="fa-brands fa-whatsapp"></i>WhatsApp</a>'
-    . ($open ? premium_button('reminders', 'Send SMS', 'fa-comment-sms', 'data-action="' . e(url('app/api.php', ['r' => 'bill-send'])) . '" data-payload=\'{"id":' . (int)$i['id'] . '}\' data-no-reload') . '<a class="ny-btn-accent" href="' . e(page('payments', ['new' => 1, 'tenant' => $i['tenant_id'], 'bill' => $i['id']])) . '"><i class="fa-solid fa-money-bill-wave"></i>Record payment</a>' : '');
+    . ($open ? premium_button('reminders', 'Email bill', 'fa-envelope', 'data-action="' . e(url('app/api.php', ['r' => 'bill-send'])) . '" data-payload=\'{"id":' . (int)$i['id'] . '}\' data-no-reload') . '<a class="ny-btn-accent" href="' . e(page('payments', ['new' => 1, 'tenant' => $i['tenant_id'], 'bill' => $i['id']])) . '"><i class="fa-solid fa-money-bill-wave"></i>Record payment</a>' : '');
 ?>
 <div class="grid grid-cols-1 lg:grid-cols-[1fr_330px] gap-6 items-start">
   <div class="ny-panel overflow-hidden">
@@ -27,7 +27,7 @@ $actions = '<a class="ny-btn-ghost" target="_blank" href="' . e($share) . '"><i 
     <div class="ny-panel p-5"><h3 class="ny-section-title mb-3"><i class="fa-solid fa-money-bill-wave"></i>Payments on this bill</h3>
       <?php foreach ($allocs as $a): ?><a href="<?= e(page('payment', ['id' => $a['id']])) ?>" class="flex justify-between text-sm py-2 border-b border-line last:border-0 hover:text-accent"><span><b><?= e($a['number']) ?></b><span class="block text-xs text-muted"><?= fdate($a['paid_at']) ?> · <?= strtoupper($a['method']) ?></span></span><b><?= money($a['amount'], false) ?></b></a><?php endforeach; if (!$allocs) echo '<p class="text-sm text-muted">Nothing paid yet.</p>'; ?></div>
     <div class="ny-panel p-5 text-sm space-y-1.5"><h3 class="ny-section-title mb-2"><i class="fa-solid fa-share-nodes"></i>Share</h3><p class="text-muted text-xs">Anyone with this link can see the bill (no login needed).</p><input class="ny-input !text-xs" readonly value="<?= e($share) ?>" onclick="this.select()">
-      <p class="text-xs text-muted pt-1"><?= $i['sent_at'] ? 'Sent by SMS ' . time_ago($i['sent_at']) : 'Not sent by SMS' ?></p></div>
+      <p class="text-xs text-muted pt-1"><?= $i['sent_at'] ? 'Sent ' . time_ago($i['sent_at']) : 'Not sent yet' ?></p></div>
     <?php if ($open && (float)$i['paid'] == 0 && can_manage()): ?><button class="ny-btn-ghost w-full !text-red-600" data-action="<?= e(url('app/api.php', ['r' => 'bill-void'])) ?>" data-payload='{"id":<?= (int)$i['id'] ?>}' data-prompt="Why are you cancelling this bill?"><i class="fa-solid fa-ban"></i>Cancel this bill</button><?php endif; ?>
   </div>
 </div>
